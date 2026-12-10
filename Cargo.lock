@@ -582,6 +582,7 @@ dependencies = [
  "anyhow",
  "clap",
  "hidapi",
+ "libc",
  "serde",
  "serde_json",
  "ureq",
