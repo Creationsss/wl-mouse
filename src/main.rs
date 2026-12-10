@@ -1,3 +1,29 @@
+#[macro_export]
+macro_rules! out {
+	($($t:tt)*) => {{
+		use std::io::Write as _;
+		let _ = writeln!(std::io::stdout(), $($t)*);
+	}};
+}
+
+#[macro_export]
+macro_rules! elog {
+	($($t:tt)*) => {{
+		use std::io::Write as _;
+		let _ = writeln!(std::io::stderr(), $($t)*);
+	}};
+}
+
+#[macro_export]
+macro_rules! elog_inline {
+	($($t:tt)*) => {{
+		use std::io::Write as _;
+		let mut e = std::io::stderr();
+		let _ = write!(e, $($t)*);
+		let _ = e.flush();
+	}};
+}
+
 mod bootloader;
 mod cli;
 mod consts;
