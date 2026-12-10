@@ -4,6 +4,7 @@ mod consts;
 mod device;
 #[cfg(unix)]
 mod hyprland;
+mod models;
 mod protocol;
 mod types;
 mod update;
