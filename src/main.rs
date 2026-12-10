@@ -24,6 +24,7 @@ macro_rules! elog_inline {
 	}};
 }
 
+mod battery;
 mod bootloader;
 mod cli;
 mod consts;
