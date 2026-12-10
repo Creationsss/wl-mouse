@@ -1,12 +1,17 @@
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
-#[command(name = "wl-mouse", about = "CLI for WLmouse gaming mice")]
+#[command(name = "wl-mouse", version, about = "CLI for WLmouse gaming mice")]
 pub struct Cli {
-	#[arg(short, long, help = "HID device path (auto-detects if not specified)")]
+	#[arg(
+		short,
+		long,
+		global = true,
+		help = "HID device path (auto-detects if not specified)"
+	)]
 	pub device: Option<String>,
 
-	#[arg(short, long, help = "Output in JSON format")]
+	#[arg(short, long, global = true, help = "Output in JSON format")]
 	pub json: bool,
 
 	#[command(subcommand)]
@@ -21,10 +26,12 @@ pub enum Commands {
 	#[command(about = "List connected WLmouse devices")]
 	List,
 
-	#[command(about = "Show current profile settings")]
+	#[command(about = "Show or switch profiles")]
 	Profile {
 		#[arg(short, long, help = "Profile ID to read (default: active)")]
 		id: Option<u8>,
+		#[command(subcommand)]
+		action: Option<ProfileAction>,
 	},
 
 	#[command(about = "Get or set DPI stages")]
@@ -35,19 +42,23 @@ pub enum Commands {
 
 	#[command(about = "Get or set polling rate")]
 	PollingRate {
-		#[arg(help = "Rate in Hz (125/250/500/1000/2000/4000/8000)")]
+		#[arg(
+			help = "Rate in Hz (125/250/500/1000/2000/4000/8000, depends on model and connection)"
+		)]
 		rate: Option<u16>,
 	},
 
 	#[command(about = "Get or set lift-off distance")]
 	Lod {
-		#[arg(help = "LOD value (0.7, 1, 2)")]
+		#[arg(help = "LOD in mm (model dependent: 0.7, 1, 2; 0.7-1.7 with --precise)")]
 		value: Option<f32>,
+		#[arg(long, help = "Use precise LOD mode (HUAN M, BEAST X V2)")]
+		precise: bool,
 	},
 
 	#[command(about = "Get or set debounce time")]
 	Debounce {
-		#[arg(help = "Debounce time in ms")]
+		#[arg(help = "Debounce time in ms (0-15)")]
 		ms: Option<u8>,
 	},
 
@@ -63,9 +74,9 @@ pub enum Commands {
 		value: Option<String>,
 	},
 
-	#[command(about = "Get or set angle tuning")]
+	#[command(about = "Get or set sensor angle tuning")]
 	AngleTune {
-		#[arg(help = "Angle tune value (-30 to 30)")]
+		#[arg(help = "Angle tune value (-30 to 30)", allow_hyphen_values = true)]
 		value: Option<i8>,
 	},
 
@@ -89,7 +100,7 @@ pub enum Commands {
 
 	#[command(about = "Get or set sleep time")]
 	SleepTime {
-		#[arg(help = "Sleep time in minutes (0 = never)")]
+		#[arg(help = "Sleep time in minutes (0 = never, 1-30)")]
 		minutes: Option<u16>,
 	},
 
@@ -126,23 +137,35 @@ pub enum Commands {
 	},
 
 	#[command(about = "Factory reset the device")]
-	Reset,
+	Reset {
+		#[arg(short, long, help = "Skip confirmation prompt")]
+		yes: bool,
+	},
+}
+
+#[derive(Subcommand)]
+pub enum ProfileAction {
+	#[command(about = "Switch the active profile")]
+	Set {
+		#[arg(help = "Profile number")]
+		id: u8,
+	},
 }
 
 #[derive(Subcommand)]
 pub enum DpiAction {
-	#[command(about = "Set DPI (e.g. dpi set 1600 or dpi set -s 2 800)")]
+	#[command(about = "Set DPI (e.g. dpi set 1600 or dpi set 800 -s 2)")]
 	Set {
 		#[arg(help = "DPI value")]
 		dpi: u16,
-		#[arg(short, long, help = "Stage number (1-6, default: active stage)")]
+		#[arg(short, long, help = "Stage number (default: active stage)")]
 		stage: Option<u8>,
 		#[arg(short, long, help = "Also set Y-axis DPI separately")]
 		y_dpi: Option<u16>,
 	},
 	#[command(about = "Set the active DPI stage")]
 	Active {
-		#[arg(help = "Stage number (1-6)")]
+		#[arg(help = "Stage number")]
 		stage: u8,
 	},
 }

@@ -3,23 +3,21 @@ use serde::{Deserialize, Serialize};
 use crate::consts::*;
 
 #[derive(Serialize)]
-pub struct DeviceListItem {
-	pub name: String,
-	pub pid: u16,
-	pub path: String,
-}
-
-#[derive(Serialize)]
 pub struct DeviceInfo {
 	pub name: String,
-	pub firmware: String,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub model: Option<String>,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub connection: Option<crate::models::Conn>,
+	pub mouse_connected: bool,
+	pub firmware: Option<String>,
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub dongle_firmware: Option<String>,
 	pub battery_percent: Option<u8>,
 	pub charging: Option<bool>,
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub serial_number: Option<String>,
-	pub active_profile: u8,
+	pub active_profile: Option<u8>,
 }
 
 #[derive(Serialize)]
@@ -32,10 +30,14 @@ pub struct DpiStage {
 #[derive(Serialize)]
 pub struct ProfileInfo {
 	pub id: u8,
-	pub polling_rate_hz: u16,
+	pub polling_rate_hz: Option<u16>,
 	pub dpi_stages: Vec<DpiStage>,
-	pub lod_mm: f32,
-	pub debounce_ms: u8,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub dpi_override: Option<(u16, u16)>,
+	pub lod_mm: Option<f32>,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub lod_mode: Option<&'static str>,
+	pub debounce_ms: Option<u8>,
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub angle_snap: Option<bool>,
 	#[serde(skip_serializing_if = "Option::is_none")]
@@ -59,9 +61,17 @@ pub fn dpi_stages_from_raw(active: u8, stages: &[(u16, u16)]) -> Vec<DpiStage> {
 		.map(|(i, (x, y))| DpiStage {
 			x: *x,
 			y: *y,
-			active: i as u8 == active,
+			active: i + 1 == active as usize,
 		})
 		.collect()
+}
+
+pub fn lod_mode_name(mode: u8) -> Option<&'static str> {
+	match mode {
+		crate::protocol::LOD_MODE_STANDARD => Some("standard"),
+		crate::protocol::LOD_MODE_PRECISE => Some("precise"),
+		_ => None,
+	}
 }
 
 pub fn normalize_sleep_time(raw: u16) -> u16 {
@@ -72,7 +82,22 @@ pub fn normalize_sleep_time(raw: u16) -> u16 {
 	}
 }
 
-/// bl packet pacing to match web (ms).
+pub fn onoff(v: bool) -> &'static str {
+	if v {
+		"on"
+	} else {
+		"off"
+	}
+}
+
+pub fn sleep_label(secs: u16) -> String {
+	match secs {
+		0 => "off".to_string(),
+		s if s % 60 == 0 => format!("{}min", s / 60),
+		s => format!("{s}s"),
+	}
+}
+
 pub struct Delays {
 	pub program: u64,
 	pub program_4k: u64,
@@ -124,4 +149,17 @@ pub struct Model {
 	pub recv_fw_00: String,
 	#[serde(rename = "Receiver4K8KFWFile_01")]
 	pub recv_fw_01: String,
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn sleep_labels() {
+		assert_eq!(sleep_label(0), "off");
+		assert_eq!(sleep_label(120), "2min");
+		assert_eq!(sleep_label(30), "30s");
+		assert_eq!(sleep_label(normalize_sleep_time(SLEEP_DISABLED)), "off");
+	}
 }
