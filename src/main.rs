@@ -37,6 +37,7 @@ mod models;
 mod protocol;
 mod types;
 mod update;
+mod wrap;
 
 use anyhow::{bail, Result};
 use clap::Parser;
@@ -140,18 +141,7 @@ fn run(cli: Cli) -> Result<()> {
 			)
 		}
 		Commands::SleepTime { minutes } => cmd_sleep_time(path, minutes, json),
-		Commands::Wrap {
-			rate,
-			dpi,
-			lod,
-			debounce,
-			high_speed,
-			turbo,
-			focus,
-			command,
-		} => cmd_wrap(
-			path, rate, dpi, lod, debounce, high_speed, turbo, focus, &command,
-		),
+		Commands::Wrap(a) => wrap::run(path, json, a),
 		Commands::Update { force, yes } => update::cmd_update(path, force, yes),
 		Commands::Reset { yes } => cmd_reset(path, yes, json),
 	}

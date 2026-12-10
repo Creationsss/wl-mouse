@@ -105,28 +105,7 @@ pub enum Commands {
 	},
 
 	#[command(about = "Apply settings, run a command, then restore")]
-	Wrap {
-		#[arg(short, long, help = "Polling rate in Hz (default: 8000)")]
-		rate: Option<u16>,
-		#[arg(long, help = "DPI value")]
-		dpi: Option<u16>,
-		#[arg(long, help = "LOD value (0.7, 1, 2)")]
-		lod: Option<f32>,
-		#[arg(long, help = "Debounce time in ms")]
-		debounce: Option<u8>,
-		#[arg(long, help = "Enable high-speed mode while running")]
-		high_speed: bool,
-		#[arg(long, help = "Enable turbo mode while running (implies --high-speed)")]
-		turbo: bool,
-		#[arg(
-			short,
-			long,
-			help = "Only apply settings while window is focused (Hyprland)"
-		)]
-		focus: bool,
-		#[arg(trailing_var_arg = true, required = true)]
-		command: Vec<String>,
-	},
+	Wrap(crate::wrap::WrapArgs),
 
 	#[command(about = "Update firmware from gm.wlmouse.gg (mouse/dongle must be wired)")]
 	Update {
