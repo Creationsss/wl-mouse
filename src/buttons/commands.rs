@@ -61,6 +61,11 @@ pub(super) fn validate_action(
 			}
 		}
 		Action::Raw { .. } if !advanced => bail!("raw actions require --advanced"),
+		Action::Macro { id, .. } if !force && crate::macros::macro_size(dev, *id)? == 0 => {
+			bail!(
+				"macro {id} is empty; save it first with `wl-mouse macro set {id} ...` (or pass --force)"
+			);
+		}
 		_ => {}
 	}
 	Ok(())

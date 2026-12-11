@@ -107,6 +107,9 @@ pub enum Commands {
 	#[command(about = "Remap mouse and dongle buttons")]
 	Button(crate::buttons::ButtonArgs),
 
+	#[command(about = "Manage on-board macros")]
+	Macro(crate::macros::MacroArgs),
+
 	#[command(about = "Apply settings, run a command, then restore")]
 	Wrap(crate::wrap::WrapArgs),
 
