@@ -1,8 +1,12 @@
 mod channel;
 mod commands;
 mod descriptor;
+mod image;
 mod packets;
 mod prepare;
+mod upload;
+
+use std::path::PathBuf;
 
 use anyhow::Result;
 use clap::{Args, Subcommand};
@@ -10,6 +14,7 @@ use clap::{Args, Subcommand};
 pub use commands::default_screen_name;
 use commands::{clear_images, default_screen, mic, set_state, show, touch_link};
 pub use descriptor::{parse_report_descriptor, read_descriptor, siblings, unique_paths};
+use upload::upload;
 
 pub(crate) use packets::{build_set_default, build_set_mic, build_set_state, build_set_touch_link};
 
@@ -38,6 +43,19 @@ pub enum ScreenAction {
 		#[arg(short, long, help = "Skip the confirmation prompt")]
 		yes: bool,
 	},
+	#[command(
+		about = "Upload images to the dongle screen (first file is the main image)",
+		long_about = "Upload images to the dongle screen. The first file is the main image, the rest \
+		are shown at random. BEAST X V2: PNG, JPEG or GIF of exactly 320x170, under 13 MB in total. \
+		HUAN / HUAN M: 360x360 BMP or PPM (sent as RGB565), raw big-endian RGB565 files of \
+		259200 bytes, or 224x224 GIF, under 650 KB in total. Images are not resized."
+	)]
+	Upload {
+		#[arg(required = true)]
+		files: Vec<PathBuf>,
+		#[arg(short, long, help = "Skip the confirmation prompt")]
+		yes: bool,
+	},
 }
 
 pub fn run(path: Option<&str>, json: bool, args: ScreenArgs) -> Result<()> {
@@ -49,14 +67,31 @@ pub fn run(path: Option<&str>, json: bool, args: ScreenArgs) -> Result<()> {
 		Some(ScreenAction::TouchLink { value }) => touch_link(path, json, value),
 		Some(ScreenAction::Mic { value }) => mic(path, json, value),
 		Some(ScreenAction::ClearImages { yes }) => clear_images(path, json, yes),
+		Some(ScreenAction::Upload { files, yes }) => upload(path, json, files, yes),
 	}
 }
 
 #[cfg(test)]
 mod tests {
+	use super::*;
+
 	#[test]
 	fn cli_shapes() {
 		use clap::Parser;
+		let c = crate::cli::Cli::try_parse_from([
+			"wl-mouse", "screen", "upload", "a.png", "b.gif", "-y",
+		])
+		.unwrap();
+		match c.command {
+			crate::cli::Commands::Screen(ScreenArgs {
+				action: Some(ScreenAction::Upload { files, yes }),
+			}) => {
+				assert_eq!(files.len(), 2);
+				assert!(yes);
+			}
+			_ => panic!(),
+		}
+		assert!(crate::cli::Cli::try_parse_from(["wl-mouse", "screen", "upload"]).is_err());
 		assert!(
 			crate::cli::Cli::try_parse_from(["wl-mouse", "screen", "default", "media"]).is_ok()
 		);
