@@ -10,6 +10,8 @@ pub(crate) fn cmd_dpi(path: Option<&str>, action: Option<DpiAction>, json: bool)
 	match action {
 		Some(DpiAction::Stages(a)) => return extras::run_dpi_stages(path, json, a),
 		Some(DpiAction::Xy(a)) => return extras::run_dpi_xy(path, json, a),
+		Some(DpiAction::Colors(a)) => return extras::run_dpi_colors(path, json, a),
+		Some(DpiAction::Indicator(a)) => return extras::run_dpi_indicator(path, json, a),
 		_ => {}
 	}
 

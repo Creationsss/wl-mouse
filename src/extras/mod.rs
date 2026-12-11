@@ -55,9 +55,11 @@ fn new_protocol(dev: &Device) -> bool {
 	dev.model().is_none_or(|m| m.is_new_protocol.trim() != "0")
 }
 
+mod colors;
 mod dpi;
 mod toggle;
 
+pub use colors::*;
 pub use dpi::*;
 pub use toggle::*;
 

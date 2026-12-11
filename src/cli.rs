@@ -163,4 +163,8 @@ pub enum DpiAction {
 	Stages(crate::extras::DpiStagesArgs),
 	#[command(about = "Get or set separate X/Y DPI mode")]
 	Xy(crate::extras::DpiXyArgs),
+	#[command(about = "Get or set DPI stage colours")]
+	Colors(crate::extras::DpiColorsArgs),
+	#[command(about = "Get or set the DPI indicator")]
+	Indicator(crate::extras::DpiIndicatorArgs),
 }
