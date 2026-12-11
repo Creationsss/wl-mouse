@@ -2,8 +2,8 @@ use anyhow::Result;
 
 use crate::cli::ProfileAction;
 use crate::device::Device;
-use crate::print_output;
 use crate::types::*;
+use crate::{extras, print_output};
 
 pub(crate) fn print_stage_lines(prefix: &str, stages: &[DpiStage]) {
 	for (i, stage) in stages.iter().enumerate() {
@@ -32,6 +32,8 @@ pub(crate) fn cmd_profile(
 				out!("Active profile set to {id}")
 			});
 		}
+		Some(ProfileAction::Name(a)) => return extras::run_profile_name(path, json, a),
+		Some(ProfileAction::Reset(a)) => return extras::run_profile_reset(path, json, a),
 		None => {}
 	}
 

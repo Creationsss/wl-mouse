@@ -144,6 +144,10 @@ pub enum ProfileAction {
 		#[arg(help = "Profile number")]
 		id: u8,
 	},
+	#[command(about = "Get or set a profile name")]
+	Name(crate::extras::ProfileNameArgs),
+	#[command(about = "Reset one profile to defaults")]
+	Reset(crate::extras::ProfileResetArgs),
 }
 
 #[derive(Subcommand)]
