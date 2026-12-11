@@ -160,7 +160,7 @@ fn run(cli: Cli) -> Result<()> {
 		Commands::Screen(a) => screen::run(path, json, a),
 		Commands::Wrap(a) => wrap::run(path, json, a),
 		Commands::Restore(a) => wrap::run_restore(path, json, a),
-		Commands::Update { force, yes } => update::cmd_update(path, force, yes),
+		Commands::Update(a) => update::cmd_update(path, json, a),
 		Commands::Reset { yes } => cmd_reset(path, yes, json),
 	}
 }

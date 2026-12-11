@@ -138,12 +138,7 @@ pub enum Commands {
 	Restore(crate::wrap::RestoreArgs),
 
 	#[command(about = "Update firmware from gm.wlmouse.gg (mouse/dongle must be wired)")]
-	Update {
-		#[arg(long, help = "Reflash even if firmware is already up to date")]
-		force: bool,
-		#[arg(short, long, help = "Skip confirmation prompt")]
-		yes: bool,
-	},
+	Update(crate::update::UpdateArgs),
 
 	#[command(about = "Factory reset the device")]
 	Reset {
