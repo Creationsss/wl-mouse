@@ -57,10 +57,12 @@ fn new_protocol(dev: &Device) -> bool {
 
 mod colors;
 mod dpi;
+mod light;
 mod toggle;
 
 pub use colors::*;
 pub use dpi::*;
+pub use light::*;
 pub use toggle::*;
 
 #[cfg(test)]

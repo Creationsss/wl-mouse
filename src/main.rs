@@ -147,6 +147,7 @@ fn run(cli: Cli) -> Result<()> {
 		Commands::SleepTime { minutes } => cmd_sleep_time(path, minutes, json),
 		Commands::Button(a) => buttons::run(path, json, a),
 		Commands::Macro(a) => macros::run(path, json, a),
+		Commands::Light(a) => extras::run_light(path, json, a),
 		Commands::ButtonCombine(a) => extras::run_button_combine(path, json, a),
 		Commands::Wrap(a) => wrap::run(path, json, a),
 		Commands::Restore(a) => wrap::run_restore(path, json, a),
