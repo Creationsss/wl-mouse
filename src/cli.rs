@@ -116,6 +116,9 @@ pub enum Commands {
 	#[command(about = "Get or set button combinations (pairing / dongle-switch shortcuts)")]
 	ButtonCombine(crate::extras::ButtonCombineArgs),
 
+	#[command(about = "Pair a mouse with a dongle (both connected by USB)")]
+	Pair(crate::extras::PairArgs),
+
 	#[command(about = "Apply settings, run a command, then restore")]
 	Wrap(crate::wrap::WrapArgs),
 

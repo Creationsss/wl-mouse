@@ -58,12 +58,14 @@ fn new_protocol(dev: &Device) -> bool {
 mod colors;
 mod dpi;
 mod light;
+mod pair;
 mod profile;
 mod toggle;
 
 pub use colors::*;
 pub use dpi::*;
 pub use light::*;
+pub use pair::*;
 pub use profile::*;
 pub use toggle::*;
 
