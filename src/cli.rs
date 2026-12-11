@@ -107,6 +107,9 @@ pub enum Commands {
 	#[command(about = "Apply settings, run a command, then restore")]
 	Wrap(crate::wrap::WrapArgs),
 
+	#[command(about = "Restore settings left behind by an interrupted wrap")]
+	Restore(crate::wrap::RestoreArgs),
+
 	#[command(about = "Update firmware from gm.wlmouse.gg (mouse/dongle must be wired)")]
 	Update {
 		#[arg(long, help = "Reflash even if firmware is already up to date")]

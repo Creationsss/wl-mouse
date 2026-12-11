@@ -142,6 +142,7 @@ fn run(cli: Cli) -> Result<()> {
 		}
 		Commands::SleepTime { minutes } => cmd_sleep_time(path, minutes, json),
 		Commands::Wrap(a) => wrap::run(path, json, a),
+		Commands::Restore(a) => wrap::run_restore(path, json, a),
 		Commands::Update { force, yes } => update::cmd_update(path, force, yes),
 		Commands::Reset { yes } => cmd_reset(path, yes, json),
 	}
