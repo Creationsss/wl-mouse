@@ -119,6 +119,9 @@ pub enum Commands {
 	#[command(about = "Pair a mouse with a dongle (both connected by USB)")]
 	Pair(crate::extras::PairArgs),
 
+	#[command(about = "Get or set BHop wheel (BEAST X V2)")]
+	Bhop(crate::sensor::BhopArgs),
+
 	#[command(about = "Apply settings, run a command, then restore")]
 	Wrap(crate::wrap::WrapArgs),
 

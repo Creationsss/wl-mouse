@@ -39,6 +39,7 @@ mod lock;
 mod macros;
 mod models;
 mod protocol;
+mod sensor;
 mod types;
 mod update;
 mod wrap;
@@ -150,6 +151,7 @@ fn run(cli: Cli) -> Result<()> {
 		Commands::Light(a) => extras::run_light(path, json, a),
 		Commands::ButtonCombine(a) => extras::run_button_combine(path, json, a),
 		Commands::Pair(a) => extras::run_pair(path, json, a),
+		Commands::Bhop(a) => sensor::run_bhop(path, json, a),
 		Commands::Wrap(a) => wrap::run(path, json, a),
 		Commands::Restore(a) => wrap::run_restore(path, json, a),
 		Commands::Update { force, yes } => update::cmd_update(path, force, yes),
