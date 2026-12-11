@@ -32,6 +32,7 @@ mod consts;
 mod device;
 #[cfg(unix)]
 mod hyprland;
+mod keys;
 mod lock;
 mod models;
 mod protocol;
