@@ -3,10 +3,16 @@ use anyhow::{bail, Result};
 use super::profile::print_stage_lines;
 use crate::cli::DpiAction;
 use crate::device::Device;
-use crate::print_output;
 use crate::types::*;
+use crate::{extras, print_output};
 
 pub(crate) fn cmd_dpi(path: Option<&str>, action: Option<DpiAction>, json: bool) -> Result<()> {
+	match action {
+		Some(DpiAction::Stages(a)) => return extras::run_dpi_stages(path, json, a),
+		Some(DpiAction::Xy(a)) => return extras::run_dpi_xy(path, json, a),
+		_ => {}
+	}
+
 	let dev = Device::open(path)?;
 	dev.require_mouse()?;
 	let profile = dev.active_profile()?;
@@ -21,7 +27,7 @@ pub(crate) fn cmd_dpi(path: Option<&str>, action: Option<DpiAction>, json: bool)
 			let stage = stage.unwrap_or(active);
 			if stage == 0 || stage as usize > stages.len() {
 				bail!(
-					"stage {stage} doesn't exist (profile has {} stages)",
+					"stage {stage} doesn't exist (profile has {} stages; change with `dpi stages`)",
 					stages.len()
 				);
 			}
@@ -50,7 +56,7 @@ pub(crate) fn cmd_dpi(path: Option<&str>, action: Option<DpiAction>, json: bool)
 				out!("Active DPI stage set to {stage}")
 			})
 		}
-		None => {
+		_ => {
 			let (active, stages) = dev.dpi_stages(profile)?;
 			let list = dpi_stages_from_raw(active, &stages);
 			print_output(list, json, |stages| print_stage_lines("Stage ", &stages))

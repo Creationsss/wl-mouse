@@ -159,4 +159,8 @@ pub enum DpiAction {
 		#[arg(help = "Stage number")]
 		stage: u8,
 	},
+	#[command(about = "Get or set the number of DPI stages")]
+	Stages(crate::extras::DpiStagesArgs),
+	#[command(about = "Get or set separate X/Y DPI mode")]
+	Xy(crate::extras::DpiXyArgs),
 }
