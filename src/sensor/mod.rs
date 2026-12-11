@@ -1,12 +1,15 @@
 mod bhop;
+mod cog;
 
 use anyhow::{bail, Result};
 
 use crate::device::Device;
 
 pub use bhop::{run_bhop, BhopArgs};
+pub use cog::{run_cog, CogArgs};
 
 pub(crate) use bhop::build_set_bhop;
+pub(crate) use cog::build_set_cog;
 
 pub(super) const DEV: u8 = 0x02;
 
@@ -50,6 +53,7 @@ fn resp(pairs: &[(usize, u8)]) -> crate::protocol::Buf {
 #[cfg(test)]
 mod tests {
 	use super::bhop::{check_bhop_window, parse_bhop_dir};
+	use super::cog::check_cog;
 
 	#[test]
 	fn bhop_validation() {
@@ -58,6 +62,8 @@ mod tests {
 		assert!(check_bhop_window(1000).is_ok());
 		assert!(check_bhop_window(1010).is_err());
 		assert!(check_bhop_window(15).is_err());
+		assert!(check_cog(-5, "x").is_ok());
+		assert!(check_cog(6, "x").is_err());
 	}
 
 	fn parse(args: &[&str]) -> crate::cli::Commands {
@@ -67,6 +73,21 @@ mod tests {
 
 	#[test]
 	fn cli_shapes() {
+		match parse(&[
+			"wl-mouse",
+			"sensor-position",
+			"--x",
+			"-3",
+			"-y",
+			"-5",
+			"-p",
+			"2",
+		]) {
+			crate::cli::Commands::SensorPosition(a) => {
+				assert_eq!((a.x, a.y, a.profile), (Some(-3), Some(-5), Some(2)));
+			}
+			_ => panic!(),
+		}
 		match parse(&["wl-mouse", "bhop", "up", "--window", "250"]) {
 			crate::cli::Commands::Bhop(a) => {
 				assert_eq!((a.mode.as_deref(), a.window), (Some("up"), Some(250)));

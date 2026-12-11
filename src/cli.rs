@@ -122,6 +122,9 @@ pub enum Commands {
 	#[command(about = "Get or set BHop wheel (BEAST X V2)")]
 	Bhop(crate::sensor::BhopArgs),
 
+	#[command(about = "Get or set simulated sensor position (BEAST X V2)")]
+	SensorPosition(crate::sensor::CogArgs),
+
 	#[command(about = "Apply settings, run a command, then restore")]
 	Wrap(crate::wrap::WrapArgs),
 
