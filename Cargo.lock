@@ -593,6 +593,7 @@ dependencies = [
  "encoding_rs",
  "hidapi",
  "libc",
+ "ring",
  "serde",
  "serde_json",
  "ureq",
