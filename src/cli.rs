@@ -128,6 +128,9 @@ pub enum Commands {
 	#[command(about = "Get or set the dynamic DPI curve (BEAST X V2)")]
 	DynamicDpi(crate::sensor::DynamicDpiArgs),
 
+	#[command(about = "Dongle screen settings (HUAN, HUAN M, BEAST X V2)")]
+	Screen(crate::screen::ScreenArgs),
+
 	#[command(about = "Apply settings, run a command, then restore")]
 	Wrap(crate::wrap::WrapArgs),
 
