@@ -104,6 +104,9 @@ pub enum Commands {
 		minutes: Option<u16>,
 	},
 
+	#[command(about = "Remap mouse and dongle buttons")]
+	Button(crate::buttons::ButtonArgs),
+
 	#[command(about = "Apply settings, run a command, then restore")]
 	Wrap(crate::wrap::WrapArgs),
 

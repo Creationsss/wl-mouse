@@ -26,6 +26,7 @@ macro_rules! elog_inline {
 
 mod battery;
 mod bootloader;
+mod buttons;
 mod cli;
 mod commands;
 mod consts;
@@ -142,6 +143,7 @@ fn run(cli: Cli) -> Result<()> {
 			)
 		}
 		Commands::SleepTime { minutes } => cmd_sleep_time(path, minutes, json),
+		Commands::Button(a) => buttons::run(path, json, a),
 		Commands::Wrap(a) => wrap::run(path, json, a),
 		Commands::Restore(a) => wrap::run_restore(path, json, a),
 		Commands::Update { force, yes } => update::cmd_update(path, force, yes),
