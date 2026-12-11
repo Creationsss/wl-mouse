@@ -1,5 +1,6 @@
 mod bhop;
 mod cog;
+mod dynamic_dpi;
 
 use anyhow::{bail, Result};
 
@@ -7,9 +8,11 @@ use crate::device::Device;
 
 pub use bhop::{run_bhop, BhopArgs};
 pub use cog::{run_cog, CogArgs};
+pub use dynamic_dpi::{run_dynamic_dpi, DynamicDpiArgs};
 
 pub(crate) use bhop::build_set_bhop;
 pub(crate) use cog::build_set_cog;
+pub(crate) use dynamic_dpi::build_set_adaptive;
 
 pub(super) const DEV: u8 = 0x02;
 
@@ -91,6 +94,30 @@ mod tests {
 		match parse(&["wl-mouse", "bhop", "up", "--window", "250"]) {
 			crate::cli::Commands::Bhop(a) => {
 				assert_eq!((a.mode.as_deref(), a.window), (Some("up"), Some(250)));
+			}
+			_ => panic!(),
+		}
+		match parse(&[
+			"wl-mouse",
+			"dynamic-dpi",
+			"on",
+			"--point",
+			"0:1",
+			"--point",
+			"20:1.5",
+		]) {
+			crate::cli::Commands::DynamicDpi(a) => {
+				assert_eq!(a.state.as_deref(), Some("on"));
+				assert_eq!(a.points, vec!["0:1", "20:1.5"]);
+			}
+			_ => panic!(),
+		}
+		match parse(&["wl-mouse", "dynamic-dpi", "preview", "off"]) {
+			crate::cli::Commands::DynamicDpi(a) => {
+				assert_eq!(
+					(a.state.as_deref(), a.value.as_deref()),
+					(Some("preview"), Some("off"))
+				);
 			}
 			_ => panic!(),
 		}
