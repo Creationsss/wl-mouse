@@ -32,6 +32,7 @@ mod commands;
 mod consts;
 mod device;
 mod extras;
+mod hex;
 #[cfg(unix)]
 mod hyprland;
 mod keys;
