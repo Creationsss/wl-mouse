@@ -110,6 +110,9 @@ pub enum Commands {
 	#[command(about = "Manage on-board macros")]
 	Macro(crate::macros::MacroArgs),
 
+	#[command(about = "Get or set button combinations (pairing / dongle-switch shortcuts)")]
+	ButtonCombine(crate::extras::ButtonCombineArgs),
+
 	#[command(about = "Apply settings, run a command, then restore")]
 	Wrap(crate::wrap::WrapArgs),
 
