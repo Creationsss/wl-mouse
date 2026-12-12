@@ -30,6 +30,7 @@ mod buttons;
 mod cli;
 mod commands;
 mod consts;
+mod demo;
 mod device;
 mod extras;
 mod fwhash;

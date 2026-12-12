@@ -12,7 +12,7 @@ pub use discovery::*;
 pub use snapshot::*;
 
 pub struct Device {
-	hid: hidapi::HidDevice,
+	hid: Backend,
 	pub name: String,
 	vid: u16,
 	pid: u16,
@@ -33,15 +33,18 @@ impl Device {
 	}
 
 	pub fn open_entry(entry: DeviceEntry) -> Result<Self> {
-		let api = hidapi::HidApi::new()?;
+		if let Some(sim) = crate::demo::shared_for(&entry.path) {
+			return Self::from_backend(Backend::Demo(sim), entry);
+		}
+		let api = crate::demo::hid_api()?;
 		let cpath = std::ffi::CString::new(entry.path.as_str())?;
 		let hid = api
 			.open_path(&cpath)
 			.map_err(|e| permission_hint(&e, &entry.path))?;
-		Self::from_hid(hid, entry)
+		Self::from_backend(Backend::Hid(hid), entry)
 	}
 
-	fn from_hid(hid: hidapi::HidDevice, entry: DeviceEntry) -> Result<Self> {
+	pub(crate) fn from_backend(hid: Backend, entry: DeviceEntry) -> Result<Self> {
 		let cands = models::candidates(models::bundled(), entry.vid, entry.pid);
 		let mut dev = Device {
 			hid,
@@ -109,6 +112,10 @@ impl Device {
 	pub fn send_only(&self, data: &Buf) -> Result<()> {
 		let _guard = crate::lock::device_lock(&self.path)?;
 		self.transport().raw_send(data)
+	}
+
+	pub fn is_demo(&self) -> bool {
+		self.hid.is_demo()
 	}
 
 	pub fn h(&self) -> u8 {

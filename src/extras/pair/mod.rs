@@ -174,6 +174,7 @@ pub fn run_pair(path: Option<&str>, json: bool, args: PairArgs) -> Result<()> {
 	if let Some(t) = args.switch_dongle_type {
 		return run_switch_dongle_type(path, json, &args, t);
 	}
+	crate::demo::ensure_hardware("pairing")?;
 	let mouse_arg = args.mouse.as_deref().or(path);
 	let (mouse_entry, dongle_entry, model) = select_pair(mouse_arg, args.dongle.as_deref())?;
 	let dtype = dongle_type_for(model, dongle_entry.vid, dongle_entry.pid)

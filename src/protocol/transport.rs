@@ -1,17 +1,30 @@
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use anyhow::{bail, Result};
 
 use super::*;
+use crate::demo::DemoMouse;
+
+pub enum Backend {
+	Hid(hidapi::HidDevice),
+	Demo(Arc<Mutex<DemoMouse>>),
+}
+
+impl Backend {
+	pub fn is_demo(&self) -> bool {
+		matches!(self, Backend::Demo(_))
+	}
+}
 
 pub struct HidTransport<'a> {
-	device: &'a hidapi::HidDevice,
+	device: &'a Backend,
 	pub hid_index: u8,
 	lock_key: Option<&'a str>,
 }
 
 impl<'a> HidTransport<'a> {
-	pub fn new(device: &'a hidapi::HidDevice) -> Self {
+	pub fn new(device: &'a Backend) -> Self {
 		Self {
 			device,
 			hid_index: 1,
@@ -33,13 +46,26 @@ impl<'a> HidTransport<'a> {
 		resp[5 - h] == data[4] && resp[6 - h] == data[5]
 	}
 
+	fn pause(&self, ms: u64) {
+		if !self.device.is_demo() {
+			sleep_ms(ms);
+		}
+	}
+
 	pub fn raw_send(&self, data: &Buf) -> Result<()> {
+		let device = match self.device {
+			Backend::Hid(d) => d,
+			Backend::Demo(sim) => {
+				crate::demo::lock(sim).send(data);
+				return Ok(());
+			}
+		};
 		let mut buf = [0u8; REPORT_SIZE + 1];
 		buf[0] = REPORT_ID;
 		buf[1..].copy_from_slice(data);
 		let mut last = None;
 		for _ in 0..HID_IO_RETRIES {
-			match self.device.send_feature_report(&buf) {
+			match device.send_feature_report(&buf) {
 				Ok(()) => return Ok(()),
 				Err(e) => {
 					last = Some(e);
@@ -53,11 +79,15 @@ impl<'a> HidTransport<'a> {
 	}
 
 	pub fn raw_recv(&self) -> Result<Buf> {
+		let device = match self.device {
+			Backend::Hid(d) => d,
+			Backend::Demo(sim) => return Ok(crate::demo::lock(sim).recv()),
+		};
 		let mut last = None;
 		for _ in 0..HID_IO_RETRIES {
 			let mut buf = [0u8; REPORT_SIZE + 1];
 			buf[0] = REPORT_ID;
-			match self.device.get_feature_report(&mut buf) {
+			match device.get_feature_report(&mut buf) {
 				Ok(n) if n >= 2 => {
 					let mut out = [0u8; REPORT_SIZE];
 					out.copy_from_slice(&buf[1..]);
@@ -95,7 +125,7 @@ impl<'a> HidTransport<'a> {
 
 		for _ in 0..max_sends.max(1) {
 			self.raw_send(data)?;
-			sleep_ms(first_delay_ms);
+			self.pause(first_delay_ms);
 			let mut resp = self.raw_recv()?;
 			let mut rereads = 0u32;
 			loop {
@@ -105,7 +135,7 @@ impl<'a> HidTransport<'a> {
 					return Ok(resp);
 				}
 				if is_ok(s) || s > STATUS_OK {
-					sleep_ms(COMMON_DELAY_MS);
+					self.pause(COMMON_DELAY_MS);
 					break;
 				}
 				let limit = if s == 0 { 3 } else { 30 };
@@ -116,7 +146,7 @@ impl<'a> HidTransport<'a> {
 					crate::elog!("Waiting for the mouse to respond...");
 					warned = true;
 				}
-				sleep_ms(COMMON_DELAY_MS);
+				self.pause(COMMON_DELAY_MS);
 				resp = self.raw_recv()?;
 				rereads += 1;
 			}
@@ -143,7 +173,7 @@ impl<'a> HidTransport<'a> {
 		let cmd = build_get_firmware(device_id);
 		for _ in 0..3 {
 			self.raw_send(&cmd)?;
-			sleep_ms(200);
+			self.pause(200);
 			let resp = self.raw_recv()?;
 			if is_ok(resp[0]) {
 				self.hid_index = 1;

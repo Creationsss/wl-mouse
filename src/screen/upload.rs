@@ -27,6 +27,9 @@ pub(crate) fn send_images(
 	files: &[PathBuf],
 	mut progress: impl FnMut(usize, usize, usize),
 ) -> Result<()> {
+	if dev.is_demo() {
+		return Err(crate::demo::unavailable("uploading screen images"));
+	}
 	let lcd = Lcd::open(dev)?;
 	let size = lcd.size();
 	let (delay, rereads) = if lcd.wide.is_some() {
@@ -64,6 +67,9 @@ pub(crate) fn send_images(
 
 pub(super) fn upload(path: Option<&str>, json: bool, files: Vec<PathBuf>, yes: bool) -> Result<()> {
 	let dev = open_screen(path)?;
+	if dev.is_demo() {
+		return Err(crate::demo::unavailable("uploading screen images"));
+	}
 	let Some(kind) = screen_kind(&dev) else {
 		bail!("unknown model: cannot tell which image format the dongle screen takes");
 	};

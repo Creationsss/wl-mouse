@@ -184,7 +184,10 @@ pub(crate) fn open_event_node(
 	pid: u16,
 	path: &str,
 ) -> Result<Option<(hidapi::HidDevice, String)>> {
-	let api = hidapi::HidApi::new()?;
+	if crate::demo::active() || path == crate::demo::DEMO_PATH {
+		return Ok(None);
+	}
+	let api = crate::demo::hid_api()?;
 	let Some(node) = find_event_node(&api, vid, pid, path) else {
 		return Ok(None);
 	};
@@ -207,6 +210,7 @@ pub fn run(path: Option<&str>, json: bool, args: WatchArgs) -> Result<()> {
 	if args.count == Some(0) {
 		return Ok(());
 	}
+	crate::demo::ensure_hardware("watching device events")?;
 	let dev = Device::open(path)?;
 	let Some((hid, node)) = open_event_node(dev.vid(), dev.pid(), dev.path())? else {
 		bail!(

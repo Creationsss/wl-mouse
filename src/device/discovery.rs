@@ -43,7 +43,7 @@ fn entry_name(vid: u16, pid: u16) -> (String, Option<Conn>, Vec<String>) {
 	(name, Some(conn), names)
 }
 
-fn make_entry(vid: u16, pid: u16, path: String) -> DeviceEntry {
+pub(crate) fn make_entry(vid: u16, pid: u16, path: String) -> DeviceEntry {
 	let (name, connection, models) = entry_name(vid, pid);
 	DeviceEntry {
 		name,
@@ -57,7 +57,10 @@ fn make_entry(vid: u16, pid: u16, path: String) -> DeviceEntry {
 }
 
 pub fn list_devices() -> Result<Vec<DeviceEntry>> {
-	let api = hidapi::HidApi::new()?;
+	if let Some(e) = crate::demo::entry() {
+		return Ok(vec![e]);
+	}
+	let api = crate::demo::hid_api()?;
 	let mut found: Vec<DeviceEntry> = Vec::new();
 
 	for info in api.device_list() {
@@ -110,7 +113,16 @@ pub(super) fn detect_device() -> Result<DeviceEntry> {
 }
 
 pub(super) fn find_entry(path: &str) -> Result<DeviceEntry> {
-	let api = hidapi::HidApi::new()?;
+	if let Some(e) = crate::demo::entry() {
+		if path == e.path {
+			return Ok(e);
+		}
+		bail!(
+			"no HID device at {path} (demo mode only provides \"{}\")",
+			e.path
+		);
+	}
+	let api = crate::demo::hid_api()?;
 	let resolved = std::fs::canonicalize(path)
 		.map(|p| p.to_string_lossy().to_string())
 		.unwrap_or_else(|_| path.to_string());

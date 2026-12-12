@@ -51,6 +51,7 @@ fn beast_g_warning(
 }
 
 pub fn cmd_update(path: Option<&str>, json: bool, args: UpdateArgs) -> Result<()> {
+	crate::demo::ensure_hardware("firmware updates")?;
 	let _guard = crate::lock::try_named_lock("firmware-update")?
 		.context("another firmware update is already running")?;
 	let agent = http_agent();

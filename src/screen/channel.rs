@@ -16,7 +16,10 @@ pub(super) fn sleep_ms(ms: u64) {
 }
 
 fn find_lcd512(dev: &Device) -> Result<Option<(hidapi::HidDevice, String)>> {
-	let api = hidapi::HidApi::new()?;
+	if dev.is_demo() {
+		return Ok(None);
+	}
+	let api = crate::demo::hid_api()?;
 	let sibs = siblings(&api, dev.vid(), dev.pid(), dev.path());
 	for p in unique_paths(&sibs) {
 		if p == dev.path() {

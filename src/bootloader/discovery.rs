@@ -91,7 +91,7 @@ pub fn physical_devices(nodes: &[HidNode]) -> Vec<String> {
 }
 
 pub fn count_devices(vid: u16, pid: u16) -> Result<usize> {
-	let api = hidapi::HidApi::new()?;
+	let api = crate::demo::hid_api()?;
 	Ok(physical_devices(&list_nodes(&api, vid, pid)).len())
 }
 
@@ -112,7 +112,7 @@ fn open_node(api: &hidapi::HidApi, path: &str) -> Result<hidapi::HidDevice> {
 }
 
 pub fn open_cmd_node(vid: u16, pid: u16) -> Result<hidapi::HidDevice> {
-	let api = hidapi::HidApi::new()?;
+	let api = crate::demo::hid_api()?;
 	let nodes = list_nodes(&api, vid, pid);
 	if nodes.is_empty() {
 		bail!("no device {vid:04x}:{pid:04x}");
@@ -133,7 +133,7 @@ pub fn open_cmd_node(vid: u16, pid: u16) -> Result<hidapi::HidDevice> {
 }
 
 pub fn open_512_node(vid: u16, pid: u16) -> Result<hidapi::HidDevice> {
-	let api = hidapi::HidApi::new()?;
+	let api = crate::demo::hid_api()?;
 	let nodes = list_nodes(&api, vid, pid);
 	single_device(&nodes, vid, pid)?;
 	let found: Vec<&HidNode> = nodes.iter().filter(|n| n.is_512()).collect();

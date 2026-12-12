@@ -31,7 +31,7 @@ pub(super) fn read_versions(dev: &Device, t: &Target) -> Versions {
 	});
 	let mcu1 = match &t.files[1] {
 		None => None,
-		Some(_) if t.lcd512 => Bl512::open(WL_VID, t.app_pid)
+		Some(_) if t.lcd512 && !dev.is_demo() => Bl512::open(WL_VID, t.app_pid)
 			.ok()
 			.and_then(|b| b.app_version(LCD512_DEVICE_ID))
 			.map(fmt_app_version),
@@ -61,7 +61,7 @@ fn bl_pids(models: &[Model]) -> Vec<u16> {
 }
 
 fn find_bootloader(models: &[Model], path: Option<&str>) -> Result<Option<u16>> {
-	let api = hidapi::HidApi::new()?;
+	let api = crate::demo::hid_api()?;
 	let mut hits: Vec<(u16, Vec<blm::HidNode>)> = Vec::new();
 	for pid in bl_pids(models) {
 		let nodes = blm::list_nodes(&api, WL_VID, pid);
