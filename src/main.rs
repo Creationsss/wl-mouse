@@ -45,6 +45,7 @@ mod screen;
 mod sensor;
 mod types;
 mod update;
+mod watch;
 mod wrap;
 
 use anyhow::{bail, Result};
@@ -158,6 +159,7 @@ fn run(cli: Cli) -> Result<()> {
 		Commands::SensorPosition(a) => sensor::run_cog(path, json, a),
 		Commands::DynamicDpi(a) => sensor::run_dynamic_dpi(path, json, a),
 		Commands::Screen(a) => screen::run(path, json, a),
+		Commands::Watch(a) => watch::run(path, json, a),
 		Commands::Wrap(a) => wrap::run(path, json, a),
 		Commands::Restore(a) => wrap::run_restore(path, json, a),
 		Commands::Update(a) => update::cmd_update(path, json, a),

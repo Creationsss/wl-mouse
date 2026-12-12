@@ -131,6 +131,9 @@ pub enum Commands {
 	#[command(about = "Dongle screen settings (HUAN, HUAN M, BEAST X V2)")]
 	Screen(crate::screen::ScreenArgs),
 
+	#[command(about = "Print events the mouse sends (DPI button, profile, battery, ...)")]
+	Watch(crate::watch::WatchArgs),
+
 	#[command(about = "Apply settings, run a command, then restore")]
 	Wrap(crate::wrap::WrapArgs),
 
