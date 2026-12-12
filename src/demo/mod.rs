@@ -141,3 +141,6 @@ pub fn hid_api() -> Result<hidapi::HidApi> {
 		Ok(hidapi::HidApi::new()?)
 	}
 }
+
+#[cfg(test)]
+mod tests;
