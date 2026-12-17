@@ -14,7 +14,7 @@ jobs:
   fmt:
     runs-on: docker
     container:
-      image: rust:latest
+      image: rust:1.97-trixie
     steps:
       - run: apt-get update -qq && apt-get install -y -qq nodejs git
       - uses: actions/checkout@v4
@@ -24,9 +24,9 @@ jobs:
   clippy:
     runs-on: docker
     container:
-      image: rust:latest
+      image: rust:1.97-trixie
     steps:
-      - run: apt-get update -qq && apt-get install -y -qq nodejs git pkg-config libudev-dev
+      - run: apt-get update -qq && apt-get install -y -qq nodejs git pkg-config libudev-dev libgtk-4-dev libadwaita-1-dev
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         with:
@@ -36,30 +36,53 @@ jobs:
           key: clippy-${{ hashFiles('Cargo.lock') }}
           restore-keys: clippy-
       - run: rustup component add clippy
-      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo clippy --locked --all-targets --no-default-features -- -D warnings
 
-  release:
+  test:
     runs-on: docker
     container:
-      image: rust:latest
-    needs: [fmt, clippy]
-    if: ${{ startsWith(github.ref, 'refs/tags/') }}
+      image: rust:1.97-trixie
     steps:
-      - run: apt-get update -qq && apt-get install -y -qq nodejs git pkg-config libudev-dev
+      - run: apt-get update -qq && apt-get install -y -qq nodejs git pkg-config libudev-dev libgtk-4-dev libadwaita-1-dev
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         with:
           path: |
             .cargo
             target
-          key: release-${{ hashFiles('Cargo.lock') }}
-          restore-keys: release-
-      - run: cargo build --release
+          key: test-${{ hashFiles('Cargo.lock') }}
+          restore-keys: test-
+      - run: cargo test --locked
+
+  release:
+    runs-on: docker
+    container:
+      image: rust:1.97-trixie
+    needs: [fmt, clippy, test]
+    if: ${{ startsWith(github.ref, 'refs/tags/') }}
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq nodejs git pkg-config libudev-dev libgtk-4-dev libadwaita-1-dev
+      - uses: actions/checkout@v4
+      - name: check tag matches Cargo.toml version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n1)
+          if [ "${TAG#v}" != "$version" ]; then
+            echo "tag $TAG does not match Cargo.toml version $version"
+            exit 1
+          fi
+      - run: cargo build --release --locked --no-default-features
+      - run: cp target/release/wl-mouse wl-mouse-cli
+      - run: cargo build --release --locked
       - name: package
         run: |
-          strip target/release/wl-mouse
           mkdir -p dist
           cp target/release/wl-mouse dist/wl-mouse-linux-x86_64
+          cp wl-mouse-cli dist/wl-mouse-cli-linux-x86_64
+          cp data/wl-mouse.desktop dist/wl-mouse.desktop
+          cp udev/70-wl-mouse.rules dist/70-wl-mouse.rules
       - uses: https://code.forgejo.org/actions/forgejo-release@v2
         with:
           direction: upload
