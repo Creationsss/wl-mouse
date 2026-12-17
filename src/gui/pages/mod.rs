@@ -1,6 +1,7 @@
 #![allow(clippy::new_ret_no_self)]
 
 mod overview;
+mod performance;
 
 use std::rc::Rc;
 
@@ -41,5 +42,8 @@ fn header_button(icon: Option<&str>, label: &str) -> gtk::Button {
 }
 
 pub fn all(ctx: &Rc<Ctx>) -> Vec<Rc<dyn Page>> {
-	vec![overview::Overview::new(ctx.clone())]
+	vec![
+		overview::Overview::new(ctx.clone()),
+		performance::Performance::new(ctx.clone()),
+	]
 }
