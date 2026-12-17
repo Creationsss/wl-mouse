@@ -1,0 +1,7 @@
+ACTION=="remove", GOTO="wl_mouse_end"
+SUBSYSTEM!="hidraw", GOTO="wl_mouse_end"
+
+ATTRS{idVendor}=="36a7", TAG+="uaccess"
+ATTRS{idVendor}=="373e", ATTRS{idProduct}=="0065", TAG+="uaccess"
+
+LABEL="wl_mouse_end"
