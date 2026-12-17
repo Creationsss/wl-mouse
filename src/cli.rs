@@ -143,6 +143,10 @@ pub enum Commands {
 	#[command(about = "Update firmware from gm.wlmouse.gg (mouse/dongle must be wired)")]
 	Update(crate::update::UpdateArgs),
 
+	#[cfg(feature = "gui")]
+	#[command(about = "Open the graphical settings window")]
+	Gui(crate::gui::GuiArgs),
+
 	#[command(about = "Factory reset the device")]
 	Reset {
 		#[arg(short, long, help = "Skip confirmation prompt")]

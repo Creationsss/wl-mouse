@@ -21,6 +21,8 @@ pub struct Device {
 	model: Option<Model>,
 	conn: Option<Conn>,
 	pub mouse_online: bool,
+	#[cfg(feature = "gui")]
+	pub(crate) macro_support: std::sync::OnceLock<bool>,
 }
 
 impl Device {
@@ -56,6 +58,8 @@ impl Device {
 			model: (cands.len() == 1).then(|| cands[0].0.clone()),
 			conn: entry.connection,
 			mouse_online: true,
+			#[cfg(feature = "gui")]
+			macro_support: std::sync::OnceLock::new(),
 		};
 
 		let wired = dev.is_wired();

@@ -6,6 +6,11 @@ mod tokens;
 use clap::{Args, Subcommand};
 
 pub(crate) use commands::encode_tokens;
+#[cfg(feature = "gui")]
+pub(crate) use commands::{
+	check_name, delete_macro, list_slots, macro_stats, read_macro, rename_macro, save_macro,
+	supports_macros,
+};
 pub use commands::{macro_size, run};
 
 #[derive(Args)]

@@ -34,6 +34,8 @@ mod demo;
 mod device;
 mod extras;
 mod fwhash;
+#[cfg(feature = "gui")]
+mod gui;
 mod hex;
 #[cfg(unix)]
 mod hyprland;
@@ -161,6 +163,8 @@ fn run(cli: Cli) -> Result<()> {
 		Commands::DynamicDpi(a) => sensor::run_dynamic_dpi(path, json, a),
 		Commands::Screen(a) => screen::run(path, json, a),
 		Commands::Watch(a) => watch::run(path, json, a),
+		#[cfg(feature = "gui")]
+		Commands::Gui(a) => gui::run(path, json, a),
 		Commands::Wrap(a) => wrap::run(path, json, a),
 		Commands::Restore(a) => wrap::run_restore(path, json, a),
 		Commands::Update(a) => update::cmd_update(path, json, a),

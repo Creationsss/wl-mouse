@@ -79,6 +79,19 @@ fn be32(b: &[u8]) -> usize {
 	u32::from_be_bytes([b[0], b[1], b[2], b[3]]) as usize
 }
 
+#[cfg(feature = "gui")]
+fn curve_at(points: &[(f64, f64)], speed: f64) -> f64 {
+	let Some(i) = points.iter().position(|p| p.0 >= speed) else {
+		return points.last().map_or(1.0, |p| p.1);
+	};
+	let (s1, r1) = points[i];
+	if i == 0 || s1 == speed {
+		return r1;
+	}
+	let (s0, r0) = points[i - 1];
+	r0 + (r1 - r0) * (speed - s0) / (s1 - s0)
+}
+
 impl DemoMouse {
 	pub fn new(cfg: &DemoConfig) -> Self {
 		let mut m = DemoMouse {
@@ -149,6 +162,32 @@ impl DemoMouse {
 				.keys()
 				.any(|(_, p, c, _)| (*p, *c) == (page, cmd)),
 		}
+	}
+
+	#[cfg(feature = "gui")]
+	pub fn preview_sample(&self, secs: f64) -> Option<(u16, f64)> {
+		let read = |key: Key| self.store.get(&key);
+		if read((MOUSE, 0x01, 0x1A, vec![0]))?[7] != 1 {
+			return None;
+		}
+		let profile = read((MOUSE, 0x00, 0x05, vec![])).map_or(1, |b| b[6]);
+		let speed = 60.0 * (1.0 - (secs * 1.5).cos());
+		let ratio = read((MOUSE, 0x01, 0x1A, vec![profile]))
+			.filter(|b| b[7] == 1)
+			.map_or(1.0, |b| {
+				let n = (b[9] as usize).min(5);
+				let pts: Vec<(f64, f64)> = b[10..10 + 4 * n]
+					.chunks_exact(4)
+					.map(|c| {
+						(
+							u16::from_be_bytes([c[0], c[1]]) as f64,
+							u16::from_be_bytes([c[2], c[3]]) as f64 / 100.0,
+						)
+					})
+					.collect();
+				curve_at(&pts, speed)
+			});
+		Some((speed.round() as u16, ratio))
 	}
 
 	fn handle(&mut self, req: &Buf) -> Buf {

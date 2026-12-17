@@ -25,6 +25,15 @@ pub fn macro_size(dev: &Device, id: u16) -> Result<u32> {
 	Ok(parse_size(&resp, dev.h()))
 }
 
+#[cfg(feature = "gui")]
+pub(crate) fn supports_macros(dev: &Device) -> Option<bool> {
+	match dev.transport().send_and_recv_opts(&build_size(1), 50, 2) {
+		Ok(_) => Some(true),
+		Err(e) if crate::protocol::is_unsupported(&e) => Some(false),
+		Err(_) => None,
+	}
+}
+
 fn read_data(dev: &Device, id: u16, size: u32) -> Result<Vec<u8>> {
 	let size = size as usize;
 	if size > MAX_MACRO_BYTES {
@@ -170,6 +179,28 @@ pub(crate) fn encode_tokens(tokens: &[String]) -> Result<Encoded> {
 		held: unbalanced(&parsed),
 		data,
 	})
+}
+
+#[cfg(feature = "gui")]
+pub(crate) fn check_name(name: &str) -> Result<()> {
+	encode_name(name).map(|_| ())
+}
+
+#[cfg(feature = "gui")]
+pub(crate) fn macro_stats(tokens: &[String]) -> Result<(usize, u64)> {
+	let parsed = parse_tokens(tokens)?;
+	let events = parsed
+		.iter()
+		.filter(|e| !matches!(e, Event::Delay(_)))
+		.count();
+	let ms = parsed
+		.iter()
+		.map(|e| match e {
+			Event::Delay(d) => u64::from(*d),
+			_ => 0,
+		})
+		.sum();
+	Ok((events, ms))
 }
 
 pub(crate) fn save_macro(
@@ -333,5 +364,22 @@ fn run_action(path: Option<&str>, json: bool, args: MacroArgs) -> Result<()> {
 				},
 			)
 		}
+	}
+}
+
+#[cfg(all(test, feature = "gui"))]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn stats_count_events_and_delays() {
+		let toks: Vec<String> = ["+lctrl", "20ms", "press:c", "1.5s", "-lctrl"]
+			.iter()
+			.map(|s| s.to_string())
+			.collect();
+		assert_eq!(macro_stats(&toks).unwrap(), (4, 1520));
+		assert!(macro_stats(&[]).is_err());
+		assert!(check_name("Copy").is_ok());
+		assert!(check_name(&"a".repeat(26)).is_err());
 	}
 }

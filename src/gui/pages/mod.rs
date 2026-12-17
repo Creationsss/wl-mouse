@@ -1,0 +1,45 @@
+#![allow(clippy::new_ret_no_self)]
+
+mod overview;
+
+use std::rc::Rc;
+
+use adw::prelude::*;
+use anyhow::Result;
+
+use super::page::{Ctx, Page};
+use crate::device::Device;
+use crate::extras::get_toggle;
+
+fn gated_toggle(
+	d: &Device,
+	which: (u8, u8),
+	gate: Option<bool>,
+	profile: u8,
+) -> Result<Option<bool>> {
+	match gate {
+		Some(true) => get_toggle(d, which, profile).map(Some),
+		Some(false) => Ok(None),
+		None => Ok(get_toggle(d, which, profile).ok()),
+	}
+}
+
+fn header_button(icon: Option<&str>, label: &str) -> gtk::Button {
+	let b = gtk::Button::new();
+	match icon {
+		Some(i) => {
+			let content = adw::ButtonContent::new();
+			content.set_icon_name(i);
+			content.set_label(label);
+			b.set_child(Some(&content));
+		}
+		None => b.set_label(label),
+	}
+	b.add_css_class("flat");
+	b.set_valign(gtk::Align::Center);
+	b
+}
+
+pub fn all(ctx: &Rc<Ctx>) -> Vec<Rc<dyn Page>> {
+	vec![overview::Overview::new(ctx.clone())]
+}
