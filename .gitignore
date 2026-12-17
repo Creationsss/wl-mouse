@@ -2,3 +2,5 @@
 /.cargo
 research/
 .direnv
+/result
+/result-*
