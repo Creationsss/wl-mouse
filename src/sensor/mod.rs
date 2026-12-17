@@ -14,6 +14,19 @@ pub(crate) use bhop::build_set_bhop;
 pub(crate) use cog::build_set_cog;
 pub(crate) use dynamic_dpi::build_set_adaptive;
 
+#[cfg(feature = "gui")]
+pub(crate) use bhop::{
+	check_bhop_window, read_bhop, write_bhop, BHOP_WINDOW_DEFAULT, BHOP_WINDOW_MAX,
+	BHOP_WINDOW_STEP,
+};
+#[cfg(feature = "gui")]
+pub(crate) use cog::{check_cog, read_cog, write_cog, COG_RANGE};
+#[cfg(feature = "gui")]
+pub(crate) use dynamic_dpi::{
+	check_points, read_dynamic, read_preview, write_dynamic, write_preview, ADAPTIVE_MAX_POINTS,
+	ADAPTIVE_RATIO_MAX, ADAPTIVE_RATIO_MIN, ADAPTIVE_RESET, ADAPTIVE_SPEED_MAX,
+};
+
 pub(super) const DEV: u8 = 0x02;
 
 pub(super) fn require_flag(

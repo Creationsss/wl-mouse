@@ -8,6 +8,7 @@ mod macros;
 mod overview;
 mod performance;
 mod profiles;
+mod sensor;
 
 use std::rc::Rc;
 
@@ -55,5 +56,6 @@ pub fn all(ctx: &Rc<Ctx>) -> Vec<Rc<dyn Page>> {
 		macros::Macros::new(ctx.clone()),
 		lighting::Lighting::new(ctx.clone()),
 		profiles::ProfilesPage::new(ctx.clone()),
+		sensor::Sensor::new(ctx.clone()),
 	]
 }
