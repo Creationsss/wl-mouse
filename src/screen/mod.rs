@@ -18,6 +18,15 @@ use upload::upload;
 
 pub(crate) use packets::{build_set_default, build_set_mic, build_set_state, build_set_touch_link};
 
+#[cfg(feature = "gui")]
+pub(crate) use commands::{
+	delete_images, read_state, write_default, write_mic, write_state, write_touch_link, ScreenState,
+};
+#[cfg(feature = "gui")]
+pub(crate) use prepare::{kind_for_model, ScreenKind};
+#[cfg(feature = "gui")]
+pub(crate) use upload::{load_images, send_images};
+
 #[derive(Args)]
 pub struct ScreenArgs {
 	#[command(subcommand)]
