@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=WLmouse
+GenericName=Mouse Settings
+Comment=Configure WLmouse gaming mice
+Exec=wl-mouse gui
+Icon=input-mouse
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=mouse;dpi;polling;wlmouse;
+StartupNotify=true
