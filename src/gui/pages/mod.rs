@@ -3,6 +3,7 @@
 mod button_editor;
 mod buttons;
 mod key_capture;
+mod lighting;
 mod macros;
 mod overview;
 mod performance;
@@ -51,5 +52,6 @@ pub fn all(ctx: &Rc<Ctx>) -> Vec<Rc<dyn Page>> {
 		performance::Performance::new(ctx.clone()),
 		buttons::Buttons::new(ctx.clone()),
 		macros::Macros::new(ctx.clone()),
+		lighting::Lighting::new(ctx.clone()),
 	]
 }
