@@ -7,6 +7,7 @@ mod lighting;
 mod macros;
 mod overview;
 mod performance;
+mod profiles;
 
 use std::rc::Rc;
 
@@ -53,5 +54,6 @@ pub fn all(ctx: &Rc<Ctx>) -> Vec<Rc<dyn Page>> {
 		buttons::Buttons::new(ctx.clone()),
 		macros::Macros::new(ctx.clone()),
 		lighting::Lighting::new(ctx.clone()),
+		profiles::ProfilesPage::new(ctx.clone()),
 	]
 }
