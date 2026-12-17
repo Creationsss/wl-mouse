@@ -1,5 +1,8 @@
 #![allow(clippy::new_ret_no_self)]
 
+mod button_editor;
+mod buttons;
+mod key_capture;
 mod overview;
 mod performance;
 
@@ -45,5 +48,6 @@ pub fn all(ctx: &Rc<Ctx>) -> Vec<Rc<dyn Page>> {
 	vec![
 		overview::Overview::new(ctx.clone()),
 		performance::Performance::new(ctx.clone()),
+		buttons::Buttons::new(ctx.clone()),
 	]
 }

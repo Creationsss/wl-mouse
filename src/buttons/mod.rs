@@ -1,7 +1,11 @@
 mod action;
 mod action_text;
+#[cfg(feature = "gui")]
+pub(crate) mod api;
 mod btn;
 mod commands;
+#[cfg(feature = "gui")]
+mod describe;
 mod dongle;
 mod packets;
 
