@@ -2,6 +2,7 @@
 
 mod button_editor;
 mod buttons;
+mod firmware;
 mod key_capture;
 mod lighting;
 mod macros;
@@ -59,5 +60,6 @@ pub fn all(ctx: &Rc<Ctx>) -> Vec<Rc<dyn Page>> {
 		profiles::ProfilesPage::new(ctx.clone()),
 		sensor::Sensor::new(ctx.clone()),
 		screen::Screen::new(ctx.clone()),
+		firmware::Firmware::new(ctx.clone()),
 	]
 }

@@ -64,6 +64,23 @@ pub(super) fn build_plan(
 	})
 }
 
+#[cfg(feature = "gui")]
+pub(crate) fn plan_only(dev: &crate::device::Device) -> Result<PlanData> {
+	if dev.is_demo() {
+		return Err(crate::demo::unavailable("checking for firmware updates"));
+	}
+	let agent = super::download::http_agent();
+	let models = crate::models::parse_models(&super::download::fetch(&agent, "env-models.json")?)?;
+	let (t, in_bl) = super::detect::app_target(&models, dev)?;
+	if in_bl {
+		anyhow::bail!(
+			"the device is in bootloader mode; run `wl-mouse update` to resume the update"
+		);
+	}
+	let versions = super::detect::read_versions(dev, &t);
+	build_plan(&agent, &t, false, versions, true)
+}
+
 pub(super) fn print_plan(plan: &PlanData, json: bool) -> Result<()> {
 	crate::print_output(plan, json, |p| {
 		crate::out!("Model:          {} ({})", p.model, p.target.label());

@@ -98,6 +98,29 @@ pub(super) fn app_target(models: &[Model], dev: &Device) -> Result<(Target, bool
 	find_target(models, dev.vid(), dev.pid(), prefer.as_deref())
 }
 
+#[cfg(feature = "gui")]
+pub(crate) struct Installed {
+	pub(crate) model: String,
+	pub(crate) kind: Kind,
+	pub(crate) two_mcus: bool,
+	pub(crate) versions: Versions,
+}
+
+#[cfg(feature = "gui")]
+pub(crate) fn installed_versions(dev: &Device) -> Result<Installed> {
+	let (t, in_bl) = app_target(crate::models::bundled(), dev)?;
+	if in_bl {
+		bail!("the device is in bootloader mode");
+	}
+	let versions = read_versions(dev, &t);
+	Ok(Installed {
+		model: t.model.model_en.clone(),
+		kind: t.kind,
+		two_mcus: t.files[1].is_some(),
+		versions,
+	})
+}
+
 pub(super) fn locate(models: &[Model], path: Option<&str>) -> Result<(Target, Start, Versions)> {
 	match Device::open(path) {
 		Ok(dev) => {

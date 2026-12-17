@@ -9,7 +9,11 @@ mod version;
 use std::time::Duration;
 
 pub use cmd::cmd_update;
+#[cfg(feature = "gui")]
+pub(crate) use detect::{installed_versions, Installed};
 pub use download::{encode_segment, FwFile};
+#[cfg(feature = "gui")]
+pub(crate) use plan::{plan_only, PlanData};
 pub use target::{find_target, Kind, Target};
 pub use version::{decide, needs_update, oldest, version_from_filename, Decision};
 
